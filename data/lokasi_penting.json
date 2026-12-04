@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "kabupaten": "Kabupaten Jayapura",
+    "jumlah_lokasi": 10,
+    "sumber_koordinat": "OpenStreetMap (Nominatim/Photon) & Referensi Pemetaan Resmi"
+  },
+  "lokasi": [
+    {
+      "id": "bandara-sentani",
+      "nama": "Bandar Udara Internasional Sentani",
+      "kategori": "Transportasi",
+      "distrik": "Sentani",
+      "lat": -2.57824,
+      "lng": 140.51849,
+      "alamat": "Jl. Kemiri–Sentani, Distrik Sentani",
+      "deskripsi": "Bandar udara utama sekaligus gerbang penerbangan tersibuk di Provinsi Papua yang menghubungkan Jayapura dengan kota-kota besar di Indonesia serta rute perintis pedalaman Papua."
+    },
+    {
+      "id": "kantor-bupati-gunung-merah",
+      "nama": "Kantor Bupati Jayapura (Gunung Merah)",
+      "kategori": "Pemerintahan",
+      "distrik": "Waibu / Sentani",
+      "lat": -2.54967,
+      "lng": 140.47723,
+      "alamat": "Kompleks Perkantoran Gunung Merah, Sentani",
+      "deskripsi": "Pusat pemerintahan eksekutif dan komplek perkantoran Organisasi Perangkat Daerah (OPD) Pemerintah Kabupaten Jayapura di kawasan Gunung Merah."
+    },
+    {
+      "id": "rsud-yowari",
+      "nama": "RSUD Yowari Kabupaten Jayapura",
+      "kategori": "Kesehatan",
+      "distrik": "Waibu",
+      "lat": -2.53329,
+      "lng": 140.46628,
+      "alamat": "Jl. Raya Sentani–Depapre, Kampung Doyo Baru, Distrik Waibu",
+      "deskripsi": "Rumah sakit umum daerah rujukan utama milik Pemerintah Kabupaten Jayapura dengan layanan gawat darurat dan spesialis."
+    },
+    {
+      "id": "stadion-lukas-enembe",
+      "nama": "Stadion Utama Lukas Enembe",
+      "kategori": "Olahraga & Publik",
+      "distrik": "Sentani Timur",
+      "lat": -2.579,
+      "lng": 140.57349,
+      "alamat": "Kampung Harapan, Nolokla, Distrik Sentani Timur",
+      "deskripsi": "Stadion megah berkapasitas ~40.000 penonton di tepi Danau Sentani yang menjadi arena utama penyelenggaraan PON XX Papua 2021."
+    },
+    {
+      "id": "pelabuhan-depapre",
+      "nama": "Pelabuhan Depapre",
+      "kategori": "Transportasi",
+      "distrik": "Depapre",
+      "lat": -2.45328,
+      "lng": 140.35908,
+      "alamat": "Teluk Tanah Merah, Distrik Depapre",
+      "deskripsi": "Pelabuhan laut strategis di pesisir utara Kabupaten Jayapura yang menghadap Samudra Pasifik dan berfungsi sebagai pelabuhan kargo serta penunjang konektivitas pesisir."
+    },
+    {
+      "id": "dermaga-kalkhote",
+      "nama": "Dermaga & Pantai Khalkote",
+      "kategori": "Wisata & Budaya",
+      "distrik": "Sentani Timur",
+      "lat": -2.59983,
+      "lng": 140.57694,
+      "alamat": "Kampung Asei Besar, Distrik Sentani Timur",
+      "deskripsi": "Dermaga penyeberangan menuju Pulau Asei di Danau Sentani sekaligus lokasi panggung budaya penyelenggaraan Festival Danau Sentani (FDS)."
+    },
+    {
+      "id": "pantai-amai",
+      "nama": "Pantai Amai",
+      "kategori": "Wisata Alam",
+      "distrik": "Depapre",
+      "lat": -2.43629,
+      "lng": 140.37289,
+      "alamat": "Kampung Tablasupa, Distrik Depapre",
+      "deskripsi": "Destinasi wisata bahari populer di Teluk Tanah Merah yang terkenal dengan keunikan pertemuan muara air tawar dan air laut di tepi pantai berpasir putih."
+    },
+    {
+      "id": "bukit-tungku-wiri",
+      "nama": "Bukit Tungku Wiri (Bukit Teletubbies)",
+      "kategori": "Wisata Alam",
+      "distrik": "Waibu",
+      "lat": -2.57354,
+      "lng": 140.45553,
+      "alamat": "Kampung Doyo Lama, Distrik Waibu",
+      "deskripsi": "Perbukitan sabana hijau bergelombang di tepi barat Danau Sentani yang menyajikan panorama matahari terbit, danau, dan gugusan pulau-pulau kecil."
+    },
+    {
+      "id": "tugu-macarthur",
+      "nama": "Tugu MacArthur (Ifar Gunung)",
+      "kategori": "Sejarah",
+      "distrik": "Sentani",
+      "lat": -2.56334,
+      "lng": 140.54353,
+      "alamat": "Puncak Ifar Gunung, Kompleks Rindam XVII/Cenderawasih, Sentani",
+      "deskripsi": "Monumen bersejarah bekas markas komando Jenderal Douglas MacArthur pada Perang Dunia II (1944) dengan pemandangan lanskap Danau Sentani dan Bandara Sentani."
+    },
+    {
+      "id": "danau-emfote",
+      "nama": "Danau Emfote (Danau Love)",
+      "kategori": "Wisata Alam",
+      "distrik": "Ebungfau",
+      "lat": -2.66066,
+      "lng": 140.5392,
+      "alamat": "Perbukitan Selatan Danau Sentani, Distrik Ebungfau",
+      "deskripsi": "Danau alami di dataran perbukitan Ebungfau yang memiliki bentuk lekukan menyerupai simbol hati apabila disaksikan dari punggung bukit sekitarnya."
+    }
+  ]
+}

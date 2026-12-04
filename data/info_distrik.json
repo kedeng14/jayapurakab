@@ -1,0 +1,220 @@
+{
+  "metadata": {
+    "kabupaten": "Kabupaten Jayapura",
+    "provinsi": "Papua",
+    "sumber": "Badan Pusat Statistik (BPS) Kabupaten Jayapura & Kemendagri (rekapitulasi publikasi Kabupaten/Distrik Dalam Angka 2022–2024)",
+    "total_kelurahan": 5,
+    "total_kampung": 139
+  },
+  "distrik": [
+    {
+      "kode_bps": "9403081",
+      "nama": "Airu",
+      "ibu_kota": "Hulu Atas",
+      "penduduk_estimasi": 1104,
+      "luas_km2": 1630.7,
+      "kepadatan_per_km2": 0.68,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 6,
+      "ciri_khas": "Distrik pedalaman paling selatan yang berbatasan dengan Kabupaten Yalimo dan Pegunungan Bintang; didominasi hutan hujan tropis dan akses sungai dengan kepadatan penduduk paling rendah."
+    },
+    {
+      "kode_bps": "9403200",
+      "nama": "Demta",
+      "ibu_kota": "Demta",
+      "penduduk_estimasi": 3313,
+      "luas_km2": 497.5,
+      "kepadatan_per_km2": 6.66,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 7,
+      "ciri_khas": "Distrik pesisir utara yang menghadap langsung ke Samudra Pasifik dengan teluk alami, sentra perikanan tangkap tradisional, dan perkebunan kelapa."
+    },
+    {
+      "kode_bps": "9403210",
+      "nama": "Depapre",
+      "ibu_kota": "Waiya",
+      "penduduk_estimasi": 5097,
+      "luas_km2": 404.3,
+      "kepadatan_per_km2": 12.61,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 8,
+      "ciri_khas": "Kawasan pesisir Teluk Tanah Merah yang menjadi lokasi Pelabuhan Depapre serta wisata bahari unggulan seperti Pantai Amai dan Pantai Tablanusu."
+    },
+    {
+      "kode_bps": "9403231",
+      "nama": "Ebungfau",
+      "ibu_kota": "Ebungfa",
+      "penduduk_estimasi": 3030,
+      "luas_km2": 112.26,
+      "kepadatan_per_km2": 26.99,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 5,
+      "ciri_khas": "Wilayah pesisir selatan dan gugusan pulau Danau Sentani; terkenal dengan destinasi wisata ikonik Danau Emfote (Danau Love) dan budaya perairan danau."
+    },
+    {
+      "kode_bps": "9403151",
+      "nama": "Gresi Selatan",
+      "ibu_kota": "Bangai",
+      "penduduk_estimasi": 1236,
+      "luas_km2": 143.9,
+      "kepadatan_per_km2": 8.59,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 4,
+      "ciri_khas": "Distrik pemekaran di wilayah adat Gresi bagian selatan dengan bentang alam perbukitan, hutan adat, dan pertanian lahan kering."
+    },
+    {
+      "kode_bps": "9403080",
+      "nama": "Kaureh",
+      "ibu_kota": "Lapua",
+      "penduduk_estimasi": 9829,
+      "luas_km2": 4358.0,
+      "kepadatan_per_km2": 2.26,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 5,
+      "ciri_khas": "Distrik terluas di Kabupaten Jayapura (~25% total luas wilayah kabupaten), mencakup lembah Sungai Nawa/Lereh serta kawasan perkebunan dan kehutanan."
+    },
+    {
+      "kode_bps": "9403140",
+      "nama": "Kemtuk",
+      "ibu_kota": "Sama",
+      "penduduk_estimasi": 4409,
+      "luas_km2": 258.3,
+      "kepadatan_per_km2": 17.07,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 12,
+      "ciri_khas": "Distrik di dataran tengah dengan 12 kampung; dikenal sebagai wilayah penghasil komoditas kakao, sagu, pinang, dan hasil hutan rakyat."
+    },
+    {
+      "kode_bps": "9403150",
+      "nama": "Kemtuk Gresi",
+      "ibu_kota": "Hatib",
+      "penduduk_estimasi": 4737,
+      "luas_km2": 182.4,
+      "kepadatan_per_km2": 25.98,
+      "jumlah_kelurahan": 1,
+      "jumlah_kampung": 11,
+      "ciri_khas": "Pusat aktivitas wilayah adat Kemtuk Gresi yang memiliki 1 kelurahan (Hatib) dan 11 kampung; simpul jalur darat dari Sentani menuju Lembah Grime."
+    },
+    {
+      "kode_bps": "9403161",
+      "nama": "Namblong",
+      "ibu_kota": "Karya Bumi",
+      "penduduk_estimasi": 3577,
+      "luas_km2": 193.7,
+      "kepadatan_per_km2": 18.46,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 9,
+      "ciri_khas": "Dikenal juga sebagai Nambluong (eks Nimboran Timur); dataran subur di Lembah Grime dengan kekuatan sektor pertanian pangan, kakao, dan peternakan."
+    },
+    {
+      "kode_bps": "9403170",
+      "nama": "Nimbokrang",
+      "ibu_kota": "Nimbokrang",
+      "penduduk_estimasi": 6905,
+      "luas_km2": 774.8,
+      "kepadatan_per_km2": 8.91,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 9,
+      "ciri_khas": "Kawasan agroekonomi dan eks transmigrasi di Lembah Grime; terkenal pula sebagai destinasi ekowisata pengamatan burung Cenderawasih di Kampung Rhepang Muaif."
+    },
+    {
+      "kode_bps": "9403160",
+      "nama": "Nimboran",
+      "ibu_kota": "Tabri",
+      "penduduk_estimasi": 4506,
+      "luas_km2": 710.2,
+      "kepadatan_per_km2": 6.34,
+      "jumlah_kelurahan": 1,
+      "jumlah_kampung": 13,
+      "ciri_khas": "Distrik induk bersejarah di dataran Lembah Grime dengan jumlah kampung terbanyak (13 kampung & 1 kelurahan), kaya warisan adat dan tradisi lokal."
+    },
+    {
+      "kode_bps": "9403211",
+      "nama": "Raveni Rara",
+      "ibu_kota": "Nehibe",
+      "penduduk_estimasi": 1350,
+      "luas_km2": 467.41,
+      "kepadatan_per_km2": 2.89,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 4,
+      "ciri_khas": "Distrik pesisir berbukit di sisi timur laut yang berbatasan langsung dengan Kota Jayapura; memiliki pantai berbatu dan kawasan konservasi pesisir."
+    },
+    {
+      "kode_bps": "9403230",
+      "nama": "Sentani",
+      "ibu_kota": "Hinekombe",
+      "penduduk_estimasi": 84648,
+      "luas_km2": 98.0,
+      "kepadatan_per_km2": 863.76,
+      "jumlah_kelurahan": 3,
+      "jumlah_kampung": 7,
+      "ciri_khas": "Ibu kota Kabupaten Jayapura sekaligus pusat perdagangan, pendidikan, dan gerbang udara Papua (Bandar Udara Internasional Sentani & situs sejarah Tugu MacArthur)."
+    },
+    {
+      "kode_bps": "9403220",
+      "nama": "Sentani Barat",
+      "ibu_kota": "Dosay",
+      "penduduk_estimasi": 5631,
+      "luas_km2": 128.6,
+      "kepadatan_per_km2": 43.79,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 5,
+      "ciri_khas": "Distrik dengan luas wilayah terkecil di Kabupaten Jayapura; koridor strategis penghubung kawasan Sentani menuju pesisir Depapre."
+    },
+    {
+      "kode_bps": "9403240",
+      "nama": "Sentani Timur",
+      "ibu_kota": "Nolokla",
+      "penduduk_estimasi": 9694,
+      "luas_km2": 484.4,
+      "kepadatan_per_km2": 20.02,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 7,
+      "ciri_khas": "Gerbang timur Kabupaten Jayapura berbatasan dengan Kota Jayapura; lokasi Stadion Utama Lukas Enembe, Dermaga Khalkote (Festival Danau Sentani), dan Pulau Asei."
+    },
+    {
+      "kode_bps": "9403180",
+      "nama": "Unurum Guay",
+      "ibu_kota": "Ganusa",
+      "penduduk_estimasi": 3003,
+      "luas_km2": 1931.6,
+      "kepadatan_per_km2": 1.55,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 6,
+      "ciri_khas": "Distrik pedalaman bagian barat yang berbatasan dengan Kabupaten Sarmi, dialiri sungai besar dan memiliki potensi besar hasil hutan serta perkebunan."
+    },
+    {
+      "kode_bps": "9403221",
+      "nama": "Waibu",
+      "ibu_kota": "Doyo Lama",
+      "penduduk_estimasi": 21218,
+      "luas_km2": 258.3,
+      "kepadatan_per_km2": 82.14,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 7,
+      "ciri_khas": "Pusat pemerintahan Kabupaten Jayapura (Kompleks Perkantoran Bupati Gunung Merah & RSUD Yowari) sekaligus kawasan wisata Bukit Tungku Wiri di tepi barat Danau Sentani."
+    },
+    {
+      "kode_bps": "9403082",
+      "nama": "Yapsi",
+      "ibu_kota": "Bumi Sahaja",
+      "penduduk_estimasi": 6646,
+      "luas_km2": 1227.7,
+      "kepadatan_per_km2": 5.41,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 9,
+      "ciri_khas": "Distrik di dataran selatan-barat Kabupaten Jayapura yang berkembang pesat di sektor perkebunan kelapa sawit, kakao, dan pertanian rakyat."
+    },
+    {
+      "kode_bps": "9403201",
+      "nama": "Yokari",
+      "ibu_kota": "Meukisi",
+      "penduduk_estimasi": 2240,
+      "luas_km2": 591.5,
+      "kepadatan_per_km2": 3.79,
+      "jumlah_kelurahan": 0,
+      "jumlah_kampung": 5,
+      "ciri_khas": "Distrik pesisir utara di sebelah barat Depapre yang terkenal dengan teluk-teluk alami, kampung pesisir tradisional, dan keindahan terumbu karang."
+    }
+  ]
+}

@@ -1,32 +1,12 @@
 (function () {
   'use strict';
 
-  const GEOJSON_PATH = './data/kabupaten_jayapura_distrik.geojson';
+  // Relative paths without leading slash for GitHub Pages compatibility
+  const GEOJSON_PATH = 'data/kabupaten_jayapura_distrik.geojson';
+  const INFO_DISTRIK_PATH = 'data/info_distrik.json';
+  const LOKASI_PENTING_PATH = 'data/lokasi_penting.json';
 
-  // 19 distinct, high-contrast cartographic colors
-  const DISTRICT_PALETTE = [
-    '#e6194b', // Airu - Crimson
-    '#3cb44b', // Demta - Emerald
-    '#ffe119', // Depapre - Bright Yellow
-    '#4363d8', // Ebungfau - Royal Blue
-    '#f58231', // Gresi Selatan - Tangerine
-    '#911eb4', // Kaureh - Violet
-    '#42d4f4', // Kemtuk - Cyan
-    '#f032e6', // Kemtuk Gresi - Magenta
-    '#bfef45', // Namblong - Lime
-    '#fabed4', // Nimbokrang - Rose Pink
-    '#469990', // Nimboran - Teal
-    '#dcbeff', // Raveni Rara - Lavender
-    '#9a6324', // Sentani - Amber Brown
-    '#fffac8', // Sentani Barat - Cream Gold
-    '#800000', // Sentani Timur - Maroon
-    '#aaffc3', // Unurum Guay - Mint
-    '#808000', // Waibu - Olive
-    '#ffd8b1', // Yapsi - Apricot
-    '#000075'  // Yokari - Deep Navy
-  ];
-
-  // Better balanced vibrant 19-color palette (maximizing readability against OSM & Satellite)
+  // 19 distinct high-contrast cartographic colors
   const PALETTE_19 = [
     '#ef4444', // 1. Airu
     '#10b981', // 2. Demta
@@ -49,15 +29,30 @@
     '#facc15'  // 19. Yokari
   ];
 
+  // Category styles for Lokasi Penting
+  const CATEGORY_STYLES = {
+    'Transportasi': { color: '#0284c7', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>' },
+    'Pemerintahan': { color: '#7c3aed', svg: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>' },
+    'Kesehatan': { color: '#dc2626', svg: '<path d="M12 5v14"/><path d="M5 12h14"/>' },
+    'Olahraga & Publik': { color: '#2563eb', svg: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/>' },
+    'Wisata & Budaya': { color: '#d97706', svg: '<path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/>' },
+    'Wisata Alam': { color: '#059669', svg: '<path d="M8 3l4 8 5-5 5 15H2L8 3z"/>' },
+    'Sejarah': { color: '#b45309', svg: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12h12"/><path d="M10 6h4"/>' }
+  };
+
   // State
   let map;
   let districtsLayer;
   let labelsLayerGroup;
+  let landmarksLayerGroup;
   let fullBounds = null;
   let totalAreaKm2 = 0;
-  let fillOpacity = 0.62;
+  let totalPopulation = 0;
+  let fillOpacity = 0.65;
+  let colorMode = 'district'; // 'district' | 'density'
   let selectedCode = null;
   const districtRecords = [];
+  const landmarkRecords = [];
 
   // DOM Elements
   const loadingOverlay = document.getElementById('loadingOverlay');
@@ -65,6 +60,9 @@
   const legendList = document.getElementById('legendList');
   const legendEmpty = document.getElementById('legendEmpty');
   const legendPanel = document.getElementById('legendPanel');
+  const densityLegendBox = document.getElementById('densityLegendBox');
+  const modeDistrictBtn = document.getElementById('modeDistrictBtn');
+  const modeDensityBtn = document.getElementById('modeDensityBtn');
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
@@ -73,9 +71,12 @@
   const toggleLegendBtn = document.getElementById('toggleLegendBtn');
   const opacitySlider = document.getElementById('opacitySlider');
   const opacityValue = document.getElementById('opacityValue');
+  const statTotalPopulation = document.getElementById('statTotalPopulation');
+  const statAdminUnits = document.getElementById('statAdminUnits');
   const statTotalDistricts = document.getElementById('statTotalDistricts');
   const statTotalArea = document.getElementById('statTotalArea');
   const districtCount = document.getElementById('districtCount');
+  const landmarkCount = document.getElementById('landmarkCount');
   const hoverHud = document.getElementById('hoverHud');
   const hoverSwatch = document.getElementById('hoverSwatch');
   const hoverName = document.getElementById('hoverName');
@@ -85,9 +86,6 @@
   const EARTH_RADIUS_M = 6378137;
   const DEG_TO_RAD = Math.PI / 180;
 
-  /**
-   * Calculate spherical geodesic area (m^2) of a closed [lng, lat] ring.
-   */
   function ringGeodesicAreaM2(ring) {
     if (!ring || ring.length < 3) return 0;
     let area = 0;
@@ -112,7 +110,6 @@
         : geometry.type === 'MultiPolygon'
         ? geometry.coordinates
         : [];
-
     let totalM2 = 0;
     for (const poly of polygons) {
       if (!poly.length) continue;
@@ -122,36 +119,6 @@
       }
     }
     return Math.max(0, totalM2 / 1_000_000);
-  }
-
-  function haversineKm(p1, p2) {
-    const dLat = (p2[1] - p1[1]) * DEG_TO_RAD;
-    const dLon = (p2[0] - p1[0]) * DEG_TO_RAD;
-    const lat1 = p1[1] * DEG_TO_RAD;
-    const lat2 = p2[1] * DEG_TO_RAD;
-    const a =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-    return (2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(a))) / 1000;
-  }
-
-  function geometryPerimeterKm(geometry) {
-    if (!geometry) return 0;
-    const polygons =
-      geometry.type === 'Polygon'
-        ? [geometry.coordinates]
-        : geometry.type === 'MultiPolygon'
-        ? geometry.coordinates
-        : [];
-    let km = 0;
-    for (const poly of polygons) {
-      for (const ring of poly) {
-        for (let i = 0; i < ring.length - 1; i++) {
-          km += haversineKm(ring[i], ring[i + 1]);
-        }
-      }
-    }
-    return km;
   }
 
   function planarRingArea(ring) {
@@ -198,10 +165,30 @@
   }
 
   function formatNumber(num, decimals = 2) {
-    return num.toLocaleString('id-ID', {
+    return Number(num).toLocaleString('id-ID', {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals
     });
+  }
+
+  function formatInt(num) {
+    return Math.round(Number(num)).toLocaleString('id-ID');
+  }
+
+  // --- Density Color Scale ---
+  function getDensityTier(density) {
+    if (density > 100) return { color: '#b91c1c', label: 'Sangat Padat' };
+    if (density >= 40) return { color: '#ea580c', label: 'Padat' };
+    if (density >= 15) return { color: '#f59e0b', label: 'Sedang' };
+    if (density >= 5) return { color: '#84cc16', label: 'Jarang' };
+    return { color: '#fef08a', label: 'Sangat Jarang' };
+  }
+
+  function getActiveColor(record) {
+    if (colorMode === 'density') {
+      return getDensityTier(record.density).color;
+    }
+    return record.districtColor;
   }
 
   function initMap() {
@@ -216,7 +203,6 @@
     L.control.zoom({ position: 'topleft' }).addTo(map);
     L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
 
-    // Basemap Layers
     const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution:
@@ -246,6 +232,7 @@
     }).addTo(map);
 
     labelsLayerGroup = L.layerGroup().addTo(map);
+    landmarksLayerGroup = L.layerGroup().addTo(map);
 
     const baseMaps = {
       'OpenStreetMap': osmLayer,
@@ -255,7 +242,8 @@
 
     const overlayMaps = {
       'Batas 19 Distrik': districtsLayer,
-      'Label Nama Distrik': labelsLayerGroup
+      'Label Nama Distrik': labelsLayerGroup,
+      'Lokasi Penting': landmarksLayerGroup
     };
 
     L.control.layers(baseMaps, overlayMaps, {
@@ -263,7 +251,6 @@
       collapsed: false
     }).addTo(map);
 
-    // Sync style & UI when layers change
     map.on('baselayerchange', (e) => {
       const mapEl = document.getElementById('map');
       if (e.name.includes('Satelit')) {
@@ -286,60 +273,62 @@
     });
   }
 
-  function getDistrictColor(index) {
-    const palette = PALETTE_19.length >= 19 ? PALETTE_19 : DISTRICT_PALETTE;
-    return palette[index % palette.length];
-  }
-
   function styleFeature(feature) {
-    const isSelected = selectedCode && feature.properties.kode_bps === selectedCode;
+    const code = feature.properties.kode_bps;
+    const record = districtRecords.find((r) => r.code === code);
+    const isSelected = selectedCode && code === selectedCode;
+    const activeColor = record ? getActiveColor(record) : feature.properties._color;
+
     return {
-      fillColor: feature.properties._color,
+      fillColor: activeColor,
       weight: isSelected ? 3.5 : 1.6,
       opacity: 1,
       color: isSelected ? '#ffffff' : '#0f172a',
-      dashArray: isSelected ? '' : '',
       fillOpacity: isSelected ? Math.min(0.92, fillOpacity + 0.18) : fillOpacity
     };
   }
 
-  function buildPopupHtml(record) {
-    const sharePct = totalAreaKm2 > 0 ? (record.areaKm2 / totalAreaKm2) * 100 : 0;
+  function buildDistrictPopupHtml(record) {
+    const popShare = totalPopulation > 0 ? (record.population / totalPopulation) * 100 : 0;
+    const densityTier = getDensityTier(record.density);
+    const activeColor = getActiveColor(record);
+    const adminSummary =
+      record.kelurahan > 0
+        ? `${record.kelurahan} Kelurahan, ${record.kampung} Kampung`
+        : `${record.kampung} Kampung`;
+
     return `
       <div class="popup-card">
         <div class="popup-header">
-          <span class="popup-color-dot" style="background:${record.color};"></span>
+          <span class="popup-color-dot" style="background:${activeColor};"></span>
           <div>
             <div class="popup-title">Distrik ${record.name}</div>
-            <div class="popup-subtitle">${record.kabupaten}, Provinsi ${record.provinsi}</div>
+            <div class="popup-subtitle">Ibu Kota: <strong>${record.capital}</strong> • Kode BPS ${record.code}</div>
+            <span class="popup-badge">Kepadatan: ${densityTier.label}</span>
           </div>
         </div>
         <div class="popup-grid">
           <div class="popup-field">
-            <span class="popup-field-label">Kode BPS</span>
-            <span class="popup-field-value">${record.code}</span>
+            <span class="popup-field-label">Estimasi Penduduk</span>
+            <span class="popup-field-value">${formatInt(record.population)} jiwa (${formatNumber(popShare, 1)}%)</span>
           </div>
           <div class="popup-field">
-            <span class="popup-field-label">ID GADM</span>
-            <span class="popup-field-value">${record.gid}</span>
+            <span class="popup-field-label">Kepadatan</span>
+            <span class="popup-field-value">${formatNumber(record.density, 1)} jiwa/km²</span>
           </div>
           <div class="popup-field">
-            <span class="popup-field-label">Estimasi Luas</span>
-            <span class="popup-field-value">${formatNumber(record.areaKm2, 1)} km²</span>
+            <span class="popup-field-label">Wilayah Administrasi</span>
+            <span class="popup-field-value">${adminSummary}</span>
           </div>
           <div class="popup-field">
-            <span class="popup-field-label">Porsi Wilayah</span>
-            <span class="popup-field-value">${formatNumber(sharePct, 1)}%</span>
-          </div>
-          <div class="popup-field">
-            <span class="popup-field-label">Keliling Batas</span>
-            <span class="popup-field-value">${formatNumber(record.perimeterKm, 1)} km</span>
-          </div>
-          <div class="popup-field">
-            <span class="popup-field-label">Titik Tengah</span>
-            <span class="popup-field-value">${record.centroid[0].toFixed(3)}, ${record.centroid[1].toFixed(3)}</span>
+            <span class="popup-field-label">Luas Wilayah</span>
+            <span class="popup-field-value">${formatNumber(record.bpsAreaKm2, 1)} km²</span>
           </div>
         </div>
+        <div class="popup-desc">
+          <strong>Ciri Khas:</strong> ${record.ciriKhas}
+        </div>
+        <div class="popup-source-note">ID GADM: ${record.gid} • Ref: BPS Kab. Jayapura</div>
         <div class="popup-actions">
           <button class="popup-btn" data-action="zoom" data-code="${record.code}">Zoom ke Distrik</button>
           <button class="popup-btn popup-btn-ghost" data-action="reset">Zoom Penuh</button>
@@ -349,11 +338,11 @@
   }
 
   function onEachDistrict(feature, layer) {
-    const p = feature.properties;
-    const record = districtRecords.find((r) => r.code === p.kode_bps);
+    const code = feature.properties.kode_bps;
+    const record = districtRecords.find((r) => r.code === code);
 
-    layer.bindPopup(() => buildPopupHtml(record), {
-      maxWidth: 320,
+    layer.bindPopup(() => buildDistrictPopupHtml(record), {
+      maxWidth: 345,
       closeButton: true
     });
 
@@ -367,9 +356,12 @@
         });
         target.bringToFront();
 
-        hoverSwatch.style.background = record.color;
+        hoverSwatch.style.background = getActiveColor(record);
         hoverName.textContent = `Distrik ${record.name}`;
-        hoverMeta.textContent = `Kode ${record.code} • ±${formatNumber(record.areaKm2, 1)} km²`;
+        hoverMeta.textContent =
+          colorMode === 'density'
+            ? `${formatNumber(record.density, 1)} jiwa/km² (${getDensityTier(record.density).label}) • ${formatInt(record.population)} jiwa`
+            : `Ibu kota: ${record.capital} • ±${formatInt(record.population)} jiwa • ${record.kampung + record.kelurahan} wil.`;
         hoverHud.classList.remove('hidden');
       },
       mouseout: (e) => {
@@ -415,27 +407,47 @@
 
   function renderLegend(filterText = '') {
     const query = filterText.trim().toLowerCase();
-    const filtered = districtRecords.filter(
+    let list = districtRecords.filter(
       (r) =>
         r.name.toLowerCase().includes(query) ||
+        r.capital.toLowerCase().includes(query) ||
         r.code.toLowerCase().includes(query)
     );
 
-    legendList.innerHTML = '';
-    legendEmpty.classList.toggle('hidden', filtered.length > 0);
+    if (colorMode === 'density') {
+      list = [...list].sort((a, b) => b.density - a.density);
+    } else {
+      list = [...list].sort((a, b) => a.index - b.index);
+    }
 
-    for (const rec of filtered) {
+    legendList.innerHTML = '';
+    legendEmpty.classList.toggle('hidden', list.length > 0);
+
+    for (const rec of list) {
+      const swatchColor = getActiveColor(rec);
+      const rightStat =
+        colorMode === 'density'
+          ? `${formatNumber(rec.density, 1)} /km²`
+          : `${formatInt(rec.population)} jw`;
+      const subText =
+        colorMode === 'density'
+          ? `${getDensityTier(rec.density).label} • ${formatInt(rec.population)} jiwa`
+          : `Ibu kota: ${rec.capital}`;
+
       const li = document.createElement('li');
       li.className = 'legend-item' + (selectedCode === rec.code ? ' selected' : '');
       li.dataset.code = rec.code;
-      li.title = `Klik untuk melihat Distrik ${rec.name}`;
+      li.title = `Klik untuk melihat profil Distrik ${rec.name}`;
 
       li.innerHTML = `
         <div class="legend-item-left">
-          <span class="legend-swatch" style="background:${rec.color};"></span>
-          <span class="legend-name">${rec.index}. ${rec.name}</span>
+          <span class="legend-swatch" style="background:${swatchColor};"></span>
+          <div class="legend-name-wrap">
+            <span class="legend-name">${rec.index}. ${rec.name}</span>
+            <span class="legend-sub">${subText}</span>
+          </div>
         </div>
-        <span class="legend-area">${formatNumber(rec.areaKm2, 0)} km²</span>
+        <span class="legend-area">${rightStat}</span>
       `;
 
       li.addEventListener('click', () => {
@@ -463,6 +475,24 @@
     }
   }
 
+  function setColorMode(mode) {
+    colorMode = mode;
+    modeDistrictBtn.classList.toggle('active', mode === 'district');
+    modeDensityBtn.classList.toggle('active', mode === 'density');
+    densityLegendBox.classList.toggle('hidden', mode !== 'density');
+
+    districtsLayer.setStyle(styleFeature);
+    renderLegend(searchInput.value);
+
+    // Refresh open popup if one is open so badge & color dot update
+    if (selectedCode) {
+      const rec = districtRecords.find((r) => r.code === selectedCode);
+      if (rec && rec.layer && rec.layer.isPopupOpen()) {
+        rec.layer.setPopupContent(buildDistrictPopupHtml(rec));
+      }
+    }
+  }
+
   function createDistrictLabels() {
     labelsLayerGroup.clearLayers();
     for (const rec of districtRecords) {
@@ -480,38 +510,138 @@
     }
   }
 
-  async function loadDistrictData() {
+  function buildLandmarkPopupHtml(loc, badgeColor) {
+    return `
+      <div class="popup-card">
+        <div class="popup-header">
+          <span class="popup-color-dot" style="background:${badgeColor};"></span>
+          <div>
+            <div class="popup-title">${loc.nama}</div>
+            <div class="popup-subtitle">Distrik ${loc.distrik}</div>
+            <span class="popup-badge" style="border-color:${badgeColor};color:#f8fafc;background:${badgeColor}33;">${loc.kategori}</span>
+          </div>
+        </div>
+        <div class="popup-grid">
+          <div class="popup-field popup-field-wide">
+            <span class="popup-field-label">Alamat / Lokasi</span>
+            <span class="popup-field-value">${loc.alamat}</span>
+          </div>
+          <div class="popup-field popup-field-wide">
+            <span class="popup-field-label">Koordinat GPS</span>
+            <span class="popup-field-value">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</span>
+          </div>
+        </div>
+        <div class="popup-desc">${loc.deskripsi}</div>
+        <div class="popup-actions">
+          <button class="popup-btn" data-action="zoom-landmark" data-id="${loc.id}">Zoom ke Lokasi</button>
+          <button class="popup-btn popup-btn-ghost" data-action="reset">Zoom Penuh</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function createLandmarksLayer(lokasiList) {
+    landmarksLayerGroup.clearLayers();
+    landmarkRecords.length = 0;
+
+    for (const loc of lokasiList) {
+      const catStyle = CATEGORY_STYLES[loc.kategori] || {
+        color: '#0ea5e9',
+        svg: '<circle cx="12" cy="12" r="5"/>'
+      };
+
+      const icon = L.divIcon({
+        className: 'landmark-pin-wrapper',
+        html: `
+          <div class="landmark-pin" style="background:${catStyle.color};" title="${loc.nama}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              ${catStyle.svg}
+            </svg>
+          </div>
+        `,
+        iconSize: [30, 30],
+        iconAnchor: [15, 28],
+        popupAnchor: [0, -26]
+      });
+
+      const marker = L.marker([loc.lat, loc.lng], { icon, zIndexOffset: 300 });
+      marker.bindTooltip(`${loc.nama} (${loc.kategori})`, {
+        direction: 'top',
+        offset: [0, -24],
+        className: 'landmark-tooltip'
+      });
+      marker.bindPopup(() => buildLandmarkPopupHtml(loc, catStyle.color), {
+        maxWidth: 330,
+        closeButton: true
+      });
+
+      landmarksLayerGroup.addLayer(marker);
+      landmarkRecords.push({ ...loc, marker });
+    }
+  }
+
+  async function loadAllData() {
     try {
-      const res = await fetch(GEOJSON_PATH);
-      if (!res.ok) {
-        throw new Error(`Gagal memuat GeoJSON (${res.status} ${res.statusText})`);
-      }
-      const geojson = await res.json();
+      const [geoRes, infoRes, locRes] = await Promise.all([
+        fetch(GEOJSON_PATH),
+        fetch(INFO_DISTRIK_PATH),
+        fetch(LOKASI_PENTING_PATH)
+      ]);
+
+      if (!geoRes.ok) throw new Error(`Gagal memuat GeoJSON (${geoRes.status})`);
+      if (!infoRes.ok) throw new Error(`Gagal memuat info distrik (${infoRes.status})`);
+      if (!locRes.ok) throw new Error(`Gagal memuat lokasi penting (${locRes.status})`);
+
+      const [geojson, infoJson, locJson] = await Promise.all([
+        geoRes.json(),
+        infoRes.json(),
+        locRes.json()
+      ]);
+
       if (!geojson || !Array.isArray(geojson.features) || geojson.features.length === 0) {
-        throw new Error('Data GeoJSON kosong atau format tidak valid.');
+        throw new Error('Data GeoJSON kosong atau tidak valid.');
       }
 
-      // Enrich features with color, area, perimeter, centroid
+      const infoByCode = new Map();
+      for (const item of infoJson.distrik || []) {
+        infoByCode.set(String(item.kode_bps), item);
+      }
+
+      totalAreaKm2 = 0;
+      totalPopulation = 0;
+      let totalBpsAreaKm2 = 0;
+
       geojson.features.forEach((feature, idx) => {
         const props = feature.properties;
-        const color = getDistrictColor(idx);
+        const code = String(props.kode_bps || props.CC_3 || '');
+        const info = infoByCode.get(code) || {};
+        const color = PALETTE_19[idx % PALETTE_19.length];
         props._color = color;
 
-        const areaKm2 = geometryAreaKm2(feature.geometry);
-        const perimeterKm = geometryPerimeterKm(feature.geometry);
+        const geoAreaKm2 = geometryAreaKm2(feature.geometry);
+        const bpsAreaKm2 = Number(info.luas_km2) || geoAreaKm2;
+        const population = Number(info.penduduk_estimasi) || 0;
+        const density = Number(info.kepadatan_per_km2) || (bpsAreaKm2 > 0 ? population / bpsAreaKm2 : 0);
         const centroid = largestPolygonCentroid(feature.geometry);
 
-        totalAreaKm2 += areaKm2;
+        totalAreaKm2 += geoAreaKm2;
+        totalBpsAreaKm2 += bpsAreaKm2;
+        totalPopulation += population;
+
         districtRecords.push({
           index: idx + 1,
-          name: props.distrik || props.NAME_3,
-          code: props.kode_bps || props.CC_3 || '-',
+          name: info.nama || props.distrik || props.NAME_3,
+          code,
           gid: props.GID_3 || '-',
-          kabupaten: props.kabupaten || 'Kabupaten Jayapura',
-          provinsi: props.provinsi || 'Papua',
-          color,
-          areaKm2,
-          perimeterKm,
+          capital: info.ibu_kota || '-',
+          population,
+          density,
+          bpsAreaKm2,
+          geoAreaKm2,
+          kelurahan: Number(info.jumlah_kelurahan) || 0,
+          kampung: Number(info.jumlah_kampung) || 0,
+          ciriKhas: info.ciri_khas || 'Belum ada deskripsi.',
+          districtColor: color,
           centroid,
           layer: null
         });
@@ -522,11 +652,23 @@
       map.fitBounds(fullBounds, { padding: [32, 32] });
 
       createDistrictLabels();
+
+      const lokasiList = Array.isArray(locJson.lokasi) ? locJson.lokasi : [];
+      createLandmarksLayer(lokasiList);
+
       renderLegend();
 
+      // Populate county summary stats
+      const meta = infoJson.metadata || {};
+      const kelCount = meta.total_kelurahan ?? districtRecords.reduce((s, r) => s + r.kelurahan, 0);
+      const kmpCount = meta.total_kampung ?? districtRecords.reduce((s, r) => s + r.kampung, 0);
+
       districtCount.textContent = districtRecords.length;
+      landmarkCount.textContent = lokasiList.length;
       statTotalDistricts.textContent = districtRecords.length;
-      statTotalArea.textContent = `${formatNumber(totalAreaKm2, 0)} km²`;
+      statTotalPopulation.textContent = `${formatInt(totalPopulation)} jiwa`;
+      statAdminUnits.textContent = `${kelCount} Kel • ${kmpCount} Kampung`;
+      statTotalArea.textContent = `${formatInt(totalBpsAreaKm2)} km²`;
     } catch (err) {
       console.error(err);
       errorBanner.textContent = `Terjadi kesalahan: ${err.message}`;
@@ -537,7 +679,6 @@
   }
 
   function bindUIEvents() {
-    // Search
     searchInput.addEventListener('input', (e) => {
       const val = e.target.value;
       clearSearchBtn.classList.toggle('hidden', val.length === 0);
@@ -551,7 +692,9 @@
       searchInput.focus();
     });
 
-    // Toggle Labels
+    modeDistrictBtn.addEventListener('click', () => setColorMode('district'));
+    modeDensityBtn.addEventListener('click', () => setColorMode('density'));
+
     toggleLabelsBtn.addEventListener('click', () => {
       if (map.hasLayer(labelsLayerGroup)) {
         map.removeLayer(labelsLayerGroup);
@@ -560,7 +703,6 @@
       }
     });
 
-    // Reset full view
     resetViewBtn.addEventListener('click', () => {
       selectedCode = null;
       districtsLayer.setStyle(styleFeature);
@@ -571,17 +713,14 @@
       }
     });
 
-    // Collapse Legend
     collapseLegendBtn.addEventListener('click', () => {
       legendPanel.classList.toggle('collapsed');
     });
 
-    // Mobile toggle legend
     toggleLegendBtn.addEventListener('click', () => {
       legendPanel.classList.toggle('mobile-hidden');
     });
 
-    // Opacity slider
     opacitySlider.addEventListener('input', (e) => {
       const pct = Number(e.target.value);
       fillOpacity = pct / 100;
@@ -589,13 +728,18 @@
       districtsLayer.setStyle(styleFeature);
     });
 
-    // Popup button delegation
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.popup-btn');
       if (!btn) return;
       const action = btn.dataset.action;
       if (action === 'zoom') {
         selectDistrict(btn.dataset.code, true);
+      } else if (action === 'zoom-landmark') {
+        const rec = landmarkRecords.find((l) => l.id === btn.dataset.id);
+        if (rec) {
+          map.flyTo([rec.lat, rec.lng], 14, { duration: 0.65 });
+          rec.marker.openPopup();
+        }
       } else if (action === 'reset') {
         resetViewBtn.click();
       }
@@ -605,6 +749,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     initMap();
     bindUIEvents();
-    loadDistrictData();
+    loadAllData();
   });
 })();

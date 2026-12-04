@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Peta Administrasi Kabupaten Jayapura (19 Distrik)</title>
+  <title>Peta Informasi Umum &amp; Administrasi Kabupaten Jayapura (19 Distrik)</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,8 +33,11 @@
           </svg>
         </div>
         <div>
-          <h1>Peta Administrasi Kabupaten Jayapura</h1>
-          <p class="subtitle">Provinsi Papua • <span id="districtCount">19</span> Distrik • Data Batas Wilayah GADM v4.1</p>
+          <h1>Peta Informasi Kabupaten Jayapura</h1>
+          <p class="subtitle">
+            Provinsi Papua • <span id="districtCount">19</span> Distrik •
+            <span id="landmarkCount">10</span> Lokasi Penting • Referensi BPS &amp; GADM v4.1
+          </p>
         </div>
       </div>
 
@@ -47,8 +50,8 @@
           <input
             type="text"
             id="searchInput"
-            placeholder="Cari distrik (mis. Sentani, Airu)..."
-            aria-label="Cari nama distrik"
+            placeholder="Cari distrik / ibu kota..."
+            aria-label="Cari nama distrik atau ibu kota"
             autocomplete="off"
           />
           <button id="clearSearchBtn" class="icon-clear hidden" title="Hapus pencarian" aria-label="Hapus pencarian">&times;</button>
@@ -73,8 +76,8 @@
           <span>Zoom Penuh</span>
         </button>
 
-        <button id="toggleLegendBtn" class="btn btn-secondary mobile-only" title="Buka/Tutup Legenda">
-          <span>Legenda</span>
+        <button id="toggleLegendBtn" class="btn btn-secondary mobile-only" title="Buka/Tutup Panel Info">
+          <span>Info &amp; Legenda</span>
         </button>
       </div>
     </header>
@@ -86,20 +89,20 @@
       <!-- Loading Overlay -->
       <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
-        <p>Memuat batas administrasi 19 distrik Kabupaten Jayapura...</p>
+        <p>Memuat peta batas distrik, profil BPS, dan lokasi penting Kabupaten Jayapura...</p>
       </div>
 
       <!-- Error Banner -->
       <div id="errorBanner" class="error-banner hidden" role="alert"></div>
 
-      <!-- Interactive Legend Panel -->
-      <aside id="legendPanel" class="legend-panel" aria-label="Legenda 19 Distrik Kabupaten Jayapura">
+      <!-- Left Info & Legend Panel -->
+      <aside id="legendPanel" class="legend-panel" aria-label="Ringkasan Kabupaten dan Legenda 19 Distrik">
         <div class="legend-header">
           <div>
-            <h2>Legenda Distrik</h2>
-            <p class="legend-meta">Klik distrik untuk zoom &amp; info detail</p>
+            <h2>Kabupaten Jayapura</h2>
+            <p class="legend-meta">Klik distrik di peta atau daftar untuk profil lengkap</p>
           </div>
-          <button id="collapseLegendBtn" class="collapse-btn" title="Ciutkan/Perluas Legenda" aria-label="Ciutkan atau perluas legenda">
+          <button id="collapseLegendBtn" class="collapse-btn" title="Ciutkan/Perluas Panel" aria-label="Ciutkan atau perluas panel">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
@@ -107,25 +110,72 @@
         </div>
 
         <div class="legend-body">
+          <!-- County Summary Stats -->
           <div class="legend-stats">
+            <div class="stat-pill stat-pill-wide">
+              <span class="stat-label">Total Penduduk Kabupaten (Est. BPS)</span>
+              <div class="stat-row">
+                <strong id="statTotalPopulation">— jiwa</strong>
+                <span id="statAdminUnits" class="stat-sub">5 Kel • 139 Kampung</span>
+              </div>
+            </div>
             <div class="stat-pill">
-              <span class="stat-label">Total Distrik</span>
+              <span class="stat-label">Jumlah Distrik</span>
               <strong id="statTotalDistricts">19</strong>
             </div>
             <div class="stat-pill">
-              <span class="stat-label">Estimasi Luas</span>
+              <span class="stat-label">Luas Wilayah</span>
               <strong id="statTotalArea">— km²</strong>
             </div>
           </div>
 
-          <div class="opacity-control">
-            <label for="opacitySlider">Transparansi Warna</label>
-            <div class="opacity-slider-row">
-              <input type="range" id="opacitySlider" min="15" max="90" value="62" />
-              <span id="opacityValue">62%</span>
+          <!-- Color Mode Switcher -->
+          <div class="mode-switcher" role="group" aria-label="Mode Pewarnaan Peta">
+            <button id="modeDistrictBtn" class="mode-btn active" data-mode="district">
+              Warna Distrik
+            </button>
+            <button id="modeDensityBtn" class="mode-btn" data-mode="density">
+              Kepadatan Penduduk
+            </button>
+          </div>
+
+          <!-- Density Legend Scale (visible only in density mode) -->
+          <div id="densityLegendBox" class="density-legend hidden">
+            <div class="density-legend-title">Kepadatan Penduduk (jiwa/km²)</div>
+            <div class="density-scale-grid">
+              <div class="density-scale-item">
+                <span class="legend-swatch" style="background:#fef08a;"></span>
+                <span>&lt; 5 (Sangat Jarang)</span>
+              </div>
+              <div class="density-scale-item">
+                <span class="legend-swatch" style="background:#84cc16;"></span>
+                <span>5 – 15 (Jarang)</span>
+              </div>
+              <div class="density-scale-item">
+                <span class="legend-swatch" style="background:#f59e0b;"></span>
+                <span>15 – 40 (Sedang)</span>
+              </div>
+              <div class="density-scale-item">
+                <span class="legend-swatch" style="background:#ea580c;"></span>
+                <span>40 – 100 (Padat)</span>
+              </div>
+              <div class="density-scale-item">
+                <span class="legend-swatch" style="background:#b91c1c;"></span>
+                <span>&gt; 100 (Sangat Padat)</span>
+              </div>
             </div>
           </div>
 
+          <!-- Fill Opacity Slider -->
+          <div class="opacity-control">
+            <label for="opacitySlider">Transparansi Warna</label>
+            <div class="opacity-slider-row">
+              <input type="range" id="opacitySlider" min="15" max="90" value="65" />
+              <span id="opacityValue">65%</span>
+            </div>
+          </div>
+
+          <!-- District List -->
           <ul id="legendList" class="legend-list"></ul>
           <p id="legendEmpty" class="legend-empty hidden">Tidak ada distrik yang cocok.</p>
         </div>
