@@ -6,38 +6,38 @@
   const INFO_DISTRIK_PATH = 'data/info_distrik.json';
   const LOKASI_PENTING_PATH = 'data/lokasi_penting.json';
 
-  // 19 distinct high-contrast cartographic colors
+  // 19 harmonious earth-tone / muted editorial cartographic colors
   const PALETTE_19 = [
-    '#ef4444', // 1. Airu
-    '#10b981', // 2. Demta
-    '#f59e0b', // 3. Depapre
-    '#3b82f6', // 4. Ebungfau
-    '#f97316', // 5. Gresi Selatan
-    '#8b5cf6', // 6. Kaureh
-    '#06b6d4', // 7. Kemtuk
-    '#ec4899', // 8. Kemtuk Gresi
-    '#84cc16', // 9. Namblong
-    '#14b8a6', // 10. Nimbokrang
-    '#6366f1', // 11. Nimboran
-    '#eab308', // 12. Raveni Rara
-    '#d946ef', // 13. Sentani
-    '#22c55e', // 14. Sentani Barat
-    '#0ea5e9', // 15. Sentani Timur
-    '#fb7185', // 16. Unurum Guay
-    '#a855f7', // 17. Waibu
-    '#2dd4bf', // 18. Yapsi
-    '#facc15'  // 19. Yokari
+    '#8FA889', // 1. Airu (Sage Green)
+    '#D8C39E', // 2. Demta (Warm Sand)
+    '#7C96A4', // 3. Depapre (Slate Blue-Gray)
+    '#C88B70', // 4. Ebungfau (Soft Terracotta)
+    '#B9B890', // 5. Gresi Selatan (Pale Olive)
+    '#DFCFAF', // 6. Kaureh (Parchment Cream)
+    '#A4B494', // 7. Kemtuk (Meadow Sage)
+    '#C9A489', // 8. Kemtuk Gresi (Warm Clay)
+    '#94A79F', // 9. Namblong (Eucalyptus Gray-Green)
+    '#D1B17E', // 10. Nimbokrang (Soft Ochre)
+    '#8E9EB2', // 11. Nimboran (Dusty Blue-Gray)
+    '#B87A62', // 12. Raveni Rara (Muted Terracotta)
+    '#5C7D6B', // 13. Sentani (Deep Sage Forest)
+    '#D5C8A9', // 14. Sentani Barat (Linen Sand)
+    '#758E8C', // 15. Sentani Timur (Seafoam Slate)
+    '#B8A38E', // 16. Unurum Guay (Warm Stone)
+    '#A9755A', // 17. Waibu (Earthy Sienna)
+    '#9CA67C', // 18. Yapsi (Lichen Olive)
+    '#8BA5AC'  // 19. Yokari (Coastal Gray-Blue)
   ];
 
-  // Category styles for Lokasi Penting
+  // Earth-tone editorial category styles for Lokasi Penting
   const CATEGORY_STYLES = {
-    'Transportasi': { color: '#0284c7', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>' },
-    'Pemerintahan': { color: '#7c3aed', svg: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>' },
-    'Kesehatan': { color: '#dc2626', svg: '<path d="M12 5v14"/><path d="M5 12h14"/>' },
-    'Olahraga & Publik': { color: '#2563eb', svg: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/>' },
-    'Wisata & Budaya': { color: '#d97706', svg: '<path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/>' },
-    'Wisata Alam': { color: '#059669', svg: '<path d="M8 3l4 8 5-5 5 15H2L8 3z"/>' },
-    'Sejarah': { color: '#b45309', svg: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12h12"/><path d="M10 6h4"/>' }
+    'Transportasi': { color: '#4A6B7C', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>' },
+    'Pemerintahan': { color: '#234E3D', svg: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>' },
+    'Kesehatan': { color: '#A45A3D', svg: '<path d="M12 5v14"/><path d="M5 12h14"/>' },
+    'Olahraga & Publik': { color: '#586B5C', svg: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/>' },
+    'Wisata & Budaya': { color: '#9B743B', svg: '<path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/>' },
+    'Wisata Alam': { color: '#3B6E52', svg: '<path d="M8 3l4 8 5-5 5 15H2L8 3z"/>' },
+    'Sejarah': { color: '#7A4E3A', svg: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12h12"/><path d="M10 6h4"/>' }
   };
 
   // State
@@ -50,6 +50,7 @@
   let totalPopulation = 0;
   let fillOpacity = 0.65;
   let colorMode = 'district'; // 'district' | 'density'
+  let isSatellite = false;
   let selectedCode = null;
   const districtRecords = [];
   const landmarkRecords = [];
@@ -175,13 +176,13 @@
     return Math.round(Number(num)).toLocaleString('id-ID');
   }
 
-  // --- Density Color Scale ---
+  // --- Density Color Scale (Editorial Earth-Tone) ---
   function getDensityTier(density) {
-    if (density > 100) return { color: '#b91c1c', label: 'Sangat Padat' };
-    if (density >= 40) return { color: '#ea580c', label: 'Padat' };
-    if (density >= 15) return { color: '#f59e0b', label: 'Sedang' };
-    if (density >= 5) return { color: '#84cc16', label: 'Jarang' };
-    return { color: '#fef08a', label: 'Sangat Jarang' };
+    if (density > 100) return { color: '#6D3321', label: 'Sangat Padat' };
+    if (density >= 40) return { color: '#A45A3D', label: 'Padat' };
+    if (density >= 15) return { color: '#C78B62', label: 'Sedang' };
+    if (density >= 5) return { color: '#D8BC8E', label: 'Jarang' };
+    return { color: '#EDE7DA', label: 'Sangat Jarang' };
   }
 
   function getActiveColor(record) {
@@ -253,11 +254,13 @@
 
     map.on('baselayerchange', (e) => {
       const mapEl = document.getElementById('map');
-      if (e.name.includes('Satelit')) {
+      isSatellite = e.name.includes('Satelit');
+      if (isSatellite) {
         mapEl.classList.add('satellite-mode');
       } else {
         mapEl.classList.remove('satellite-mode');
       }
+      districtsLayer.setStyle(styleFeature);
     });
 
     map.on('overlayadd', (e) => {
@@ -278,13 +281,15 @@
     const record = districtRecords.find((r) => r.code === code);
     const isSelected = selectedCode && code === selectedCode;
     const activeColor = record ? getActiveColor(record) : feature.properties._color;
+    const defaultStroke = isSatellite ? '#EFECE4' : '#3A403C';
+    const selectedStroke = isSatellite ? '#FFFFFF' : '#1E2320';
 
     return {
       fillColor: activeColor,
-      weight: isSelected ? 3.5 : 1.6,
+      weight: isSelected ? 3.2 : 1.4,
       opacity: 1,
-      color: isSelected ? '#ffffff' : '#0f172a',
-      fillOpacity: isSelected ? Math.min(0.92, fillOpacity + 0.18) : fillOpacity
+      color: isSelected ? selectedStroke : defaultStroke,
+      fillOpacity: isSelected ? Math.min(0.9, fillOpacity + 0.16) : fillOpacity
     };
   }
 
@@ -350,9 +355,9 @@
       mouseover: (e) => {
         const target = e.target;
         target.setStyle({
-          weight: 3,
-          color: '#ffffff',
-          fillOpacity: Math.min(0.92, fillOpacity + 0.16)
+          weight: 2.8,
+          color: isSatellite ? '#FFFFFF' : '#234E3D',
+          fillOpacity: Math.min(0.9, fillOpacity + 0.14)
         });
         target.bringToFront();
 
@@ -457,9 +462,9 @@
       li.addEventListener('mouseenter', () => {
         if (rec.layer) {
           rec.layer.setStyle({
-            weight: 3,
-            color: '#ffffff',
-            fillOpacity: Math.min(0.92, fillOpacity + 0.16)
+            weight: 2.8,
+            color: isSatellite ? '#FFFFFF' : '#234E3D',
+            fillOpacity: Math.min(0.9, fillOpacity + 0.14)
           });
           rec.layer.bringToFront();
         }
@@ -518,7 +523,7 @@
           <div>
             <div class="popup-title">${loc.nama}</div>
             <div class="popup-subtitle">Distrik ${loc.distrik}</div>
-            <span class="popup-badge" style="border-color:${badgeColor};color:#f8fafc;background:${badgeColor}33;">${loc.kategori}</span>
+            <span class="popup-badge" style="border-color:${badgeColor}66;color:${badgeColor};background:${badgeColor}18;">${loc.kategori}</span>
           </div>
         </div>
         <div class="popup-grid">
