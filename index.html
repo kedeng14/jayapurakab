@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Administrasi Kabupaten Jayapura (19 Distrik)</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+            <line x1="9" y1="3" x2="9" y2="18"></line>
+            <line x1="15" y1="6" x2="15" y2="21"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Peta Administrasi Kabupaten Jayapura</h1>
+          <p class="subtitle">Provinsi Papua • <span id="districtCount">19</span> Distrik • Data Batas Wilayah GADM v4.1</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari distrik (mis. Sentani, Airu)..."
+            aria-label="Cari nama distrik"
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="icon-clear hidden" title="Hapus pencarian" aria-label="Hapus pencarian">&times;</button>
+        </div>
+
+        <button id="toggleLabelsBtn" class="btn btn-secondary active" title="Tampilkan/Sembunyikan label nama distrik">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7V4h16v3"></path>
+            <path d="M9 20h6"></path>
+            <path d="M12 4v16"></path>
+          </svg>
+          <span>Label</span>
+        </button>
+
+        <button id="resetViewBtn" class="btn btn-primary" title="Tampilkan seluruh Kabupaten Jayapura">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h6v6"></path>
+            <path d="M9 21H3v-6"></path>
+            <path d="M21 3l-7 7"></path>
+            <path d="M3 21l7-7"></path>
+          </svg>
+          <span>Zoom Penuh</span>
+        </button>
+
+        <button id="toggleLegendBtn" class="btn btn-secondary mobile-only" title="Buka/Tutup Legenda">
+          <span>Legenda</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Map Canvas -->
+    <main class="map-wrapper">
+      <div id="map" role="application" aria-label="Peta Interaktif 19 Distrik Kabupaten Jayapura"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Memuat batas administrasi 19 distrik Kabupaten Jayapura...</p>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+      <!-- Interactive Legend Panel -->
+      <aside id="legendPanel" class="legend-panel" aria-label="Legenda 19 Distrik Kabupaten Jayapura">
+        <div class="legend-header">
+          <div>
+            <h2>Legenda Distrik</h2>
+            <p class="legend-meta">Klik distrik untuk zoom &amp; info detail</p>
+          </div>
+          <button id="collapseLegendBtn" class="collapse-btn" title="Ciutkan/Perluas Legenda" aria-label="Ciutkan atau perluas legenda">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="legend-body">
+          <div class="legend-stats">
+            <div class="stat-pill">
+              <span class="stat-label">Total Distrik</span>
+              <strong id="statTotalDistricts">19</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Estimasi Luas</span>
+              <strong id="statTotalArea">— km²</strong>
+            </div>
+          </div>
+
+          <div class="opacity-control">
+            <label for="opacitySlider">Transparansi Warna</label>
+            <div class="opacity-slider-row">
+              <input type="range" id="opacitySlider" min="15" max="90" value="62" />
+              <span id="opacityValue">62%</span>
+            </div>
+          </div>
+
+          <ul id="legendList" class="legend-list"></ul>
+          <p id="legendEmpty" class="legend-empty hidden">Tidak ada distrik yang cocok.</p>
+        </div>
+      </aside>
+
+      <!-- Hover Info Pill -->
+      <div id="hoverHud" class="hover-hud hidden" aria-live="polite">
+        <span id="hoverSwatch" class="hover-swatch"></span>
+        <div>
+          <strong id="hoverName">—</strong>
+          <span id="hoverMeta">—</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
