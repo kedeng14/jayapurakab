@@ -31,7 +31,7 @@
 
   // Earth-tone editorial category styles for Lokasi Penting
   const CATEGORY_STYLES = {
-    'Transportasi': { color: '#4A6B7C', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>' },
+    'Transportasi': { color: '#4A6B7C', svg: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>' },
     'Pemerintahan': { color: '#234E3D', svg: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>' },
     'Kesehatan': { color: '#A45A3D', svg: '<path d="M12 5v14"/><path d="M5 12h14"/>' },
     'Olahraga & Publik': { color: '#586B5C', svg: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/>' },
@@ -39,6 +39,10 @@
     'Wisata Alam': { color: '#3B6E52', svg: '<path d="M8 3l4 8 5-5 5 15H2L8 3z"/>' },
     'Sejarah': { color: '#7A4E3A', svg: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12h12"/><path d="M10 6h4"/>' }
   };
+
+  // Real-time weather cache (TTL: 15 minutes)
+  const WEATHER_TTL_MS = 15 * 60 * 1000;
+  const weatherCache = new Map();
 
   // State
   let map;
@@ -192,6 +196,270 @@
     return record.districtColor;
   }
 
+  // --- Real-Time Weather Helpers (Open-Meteo) ---
+  function getWeatherInfo(weatherCode, isDay) {
+    const code = Number(weatherCode);
+    const day = Number(isDay) !== 0;
+
+    if (code === 0) {
+      if (day) {
+        return {
+          label: 'Cerah',
+          iconType: 'sun',
+          svg: `
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <g class="weather-svg-sun">
+                <circle cx="16" cy="16" r="6" fill="#C78B62" stroke="#A45A3D" stroke-width="1.6"/>
+                <path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2.2 2.2M22.3 22.3l2.2 2.2M24.5 7.5l-2.2 2.2M9.7 22.3l-2.2 2.2" stroke="#A45A3D" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+            </svg>`
+        };
+      }
+      return {
+        label: 'Cerah',
+        iconType: 'moon',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M21.5 18.8A8.2 8.2 0 0 1 13.2 10.5a8.1 8.1 0 0 1 .9-3.7A8.8 8.8 0 1 0 25.2 17.9a8.1 8.1 0 0 1-3.7.9Z" fill="#D8BC8E" stroke="#5A615C" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>`
+      };
+    }
+
+    if (code === 1 || code === 2) {
+      const label = code === 1 ? 'Cerah Berawan' : 'Berawan Sebagian';
+      return {
+        label,
+        iconType: 'partly-cloudy',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            ${day
+              ? `<g class="weather-svg-sun"><circle cx="12" cy="12" r="4.2" fill="#D8BC8E" stroke="#A45A3D" stroke-width="1.5"/><path d="M12 4.5v1.8M12 17.7v1.8M4.5 12h1.8M17.7 12h1.8M6.8 6.8l1.3 1.3M15.9 15.9l1.3 1.3" stroke="#A45A3D" stroke-width="1.5" stroke-linecap="round"/></g>`
+              : `<path d="M14.8 13.5a5 5 0 0 1-4.8-5 4.9 4.9 0 0 1 .5-2.2 5.3 5.3 0 1 0 6.5 6.5 4.9 4.9 0 0 1-2.2.7Z" fill="#D8BC8E" stroke="#5A615C" stroke-width="1.4"/>`}
+            <path class="weather-svg-cloud" d="M11.5 24h11a4.2 4.2 0 0 0 .4-8.4 5.5 5.5 0 0 0-10.5-1.4A4.5 4.5 0 0 0 11.5 24Z" fill="#EFECE4" stroke="#5A615C" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>`
+      };
+    }
+
+    if (code === 3) {
+      return {
+        label: 'Berawan',
+        iconType: 'cloud',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <g class="weather-svg-cloud">
+              <path d="M9.5 23h13.2a4.6 4.6 0 0 0 .5-9.2 6.2 6.2 0 0 0-11.8-1.6A5 5 0 0 0 9.5 23Z" fill="#E3DFD5" stroke="#5A615C" stroke-width="1.7" stroke-linejoin="round"/>
+            </g>
+          </svg>`
+      };
+    }
+
+    if (code === 45 || code === 48) {
+      return {
+        label: 'Berkabut',
+        iconType: 'fog',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <g class="weather-svg-cloud">
+              <path d="M9 17.5h14a3.8 3.8 0 0 0 .4-7.6 5.2 5.2 0 0 0-10-1.3A4.1 4.1 0 0 0 9 17.5Z" fill="#E3DFD5" stroke="#5A615C" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M7 21.5h18M9.5 25h13" stroke="#7B827D" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      };
+    }
+
+    if ([51, 53, 55, 56, 57].includes(code)) {
+      return {
+        label: 'Gerimis',
+        iconType: 'drizzle',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path class="weather-svg-cloud" d="M9 19.5h14a4 4 0 0 0 .4-8 5.4 5.4 0 0 0-10.3-1.4A4.3 4.3 0 0 0 9 19.5Z" fill="#E3DFD5" stroke="#5A615C" stroke-width="1.6" stroke-linejoin="round"/>
+            <g class="weather-svg-rain" stroke="#4A6B7C" stroke-width="1.7" stroke-linecap="round">
+              <path d="M11.5 23v2.2M16 23v2.2M20.5 23v2.2"/>
+            </g>
+          </svg>`
+      };
+    }
+
+    if ([61, 63, 65, 66, 67].includes(code)) {
+      let label = 'Hujan Ringan';
+      if (code === 63) label = 'Hujan Sedang';
+      if (code === 65 || code === 67) label = 'Hujan Lebat';
+      return {
+        label,
+        iconType: 'rain',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path class="weather-svg-cloud" d="M9 19h14a4 4 0 0 0 .4-8 5.4 5.4 0 0 0-10.3-1.4A4.3 4.3 0 0 0 9 19Z" fill="#D5DDD9" stroke="#234E3D" stroke-width="1.6" stroke-linejoin="round"/>
+            <g class="weather-svg-rain" stroke="#4A6B7C" stroke-width="1.8" stroke-linecap="round">
+              <path d="M11 22l-1.3 4M16 22l-1.3 4M21 22l-1.3 4"/>
+            </g>
+          </svg>`
+      };
+    }
+
+    if ([80, 81, 82].includes(code)) {
+      const label = code === 80 ? 'Hujan Lokal' : 'Hujan Deras';
+      return {
+        label,
+        iconType: 'rain',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path class="weather-svg-cloud" d="M9 18.8h14a4 4 0 0 0 .4-8 5.4 5.4 0 0 0-10.3-1.4A4.3 4.3 0 0 0 9 18.8Z" fill="#D5DDD9" stroke="#234E3D" stroke-width="1.6" stroke-linejoin="round"/>
+            <g class="weather-svg-rain" stroke="#4A6B7C" stroke-width="1.9" stroke-linecap="round">
+              <path d="M10.5 21.8l-1.5 4.4M15.5 21.8l-1.5 4.4M20.5 21.8l-1.5 4.4"/>
+            </g>
+          </svg>`
+      };
+    }
+
+    if ([95, 96, 99].includes(code)) {
+      return {
+        label: 'Badai Petir',
+        iconType: 'storm',
+        svg: `
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path class="weather-svg-cloud" d="M9 18.5h14a4 4 0 0 0 .4-8 5.4 5.4 0 0 0-10.3-1.4A4.3 4.3 0 0 0 9 18.5Z" fill="#D8D2C7" stroke="#1E2320" stroke-width="1.6" stroke-linejoin="round"/>
+            <path class="weather-svg-bolt" d="M16.8 18.5 13.5 23.5h3l-1.2 4.5 4.2-5.5h-3l1.3-4Z" fill="#A45A3D" stroke="#A45A3D" stroke-width="1" stroke-linejoin="round"/>
+          </svg>`
+      };
+    }
+
+    return {
+      label: 'Berawan',
+      iconType: 'cloud',
+      svg: `
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <g class="weather-svg-cloud">
+            <path d="M9.5 23h13.2a4.6 4.6 0 0 0 .5-9.2 6.2 6.2 0 0 0-11.8-1.6A5 5 0 0 0 9.5 23Z" fill="#E3DFD5" stroke="#5A615C" stroke-width="1.7" stroke-linejoin="round"/>
+          </g>
+        </svg>`
+    };
+  }
+
+  function formatWitTime(isoString) {
+    const timePart = String(isoString || '').split('T')[1] || '';
+    const hhmm = timePart.slice(0, 5);
+    return hhmm ? `${hhmm} WIT` : 'WIT';
+  }
+
+  function getCachedWeather(key) {
+    const entry = weatherCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.fetchedAt > WEATHER_TTL_MS) {
+      weatherCache.delete(key);
+      return null;
+    }
+    return entry.data;
+  }
+
+  function renderWeatherSkeletonHtml() {
+    return `
+      <div class="weather-skeleton" aria-label="Memuat data cuaca">
+        <div class="skeleton-line skeleton-line-sm"></div>
+        <div class="skeleton-row">
+          <div class="skeleton-circle"></div>
+          <div class="skeleton-stack">
+            <div class="skeleton-line skeleton-line-md"></div>
+            <div class="skeleton-line skeleton-line-lg"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWeatherContentHtml(data) {
+    const info = getWeatherInfo(data.weatherCode, data.isDay);
+    return `
+      <div class="weather-fade-in">
+        <div class="weather-header">
+          <span class="weather-eyebrow">Cuaca Saat Ini</span>
+          <span class="weather-time">${data.timeText}</span>
+        </div>
+        <div class="weather-main">
+          <div class="weather-icon-box">${info.svg}</div>
+          <div class="weather-info">
+            <div class="weather-temp-row">${Math.round(data.temp)}°C • ${info.label}</div>
+            <div class="weather-meta-row">Kelembapan ${Math.round(data.humidity)}% • Angin ${Math.round(data.windSpeed)} km/j</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWeatherFallbackHtml() {
+    return `<div class="weather-fade-in weather-fallback">Data cuaca tidak tersedia saat ini</div>`;
+  }
+
+  function renderWeatherBlockMarkup(key, lat, lng) {
+    const cached = getCachedWeather(key);
+    const inner = cached ? renderWeatherContentHtml(cached) : renderWeatherSkeletonHtml();
+    return `<div class="popup-weather" data-weather-key="${key}" data-weather-lat="${lat}" data-weather-lng="${lng}">${inner}</div>`;
+  }
+
+  async function fetchOpenMeteoWeather(lat, lng) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=Asia%2FJayapura`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      if (!json || !json.current) {
+        throw new Error('Format respon Open-Meteo tidak valid');
+      }
+      const c = json.current;
+      return {
+        temp: Number(c.temperature_2m),
+        humidity: Number(c.relative_humidity_2m),
+        windSpeed: Number(c.wind_speed_10m),
+        weatherCode: Number(c.weather_code),
+        isDay: Number(c.is_day),
+        timeText: formatWitTime(c.time)
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async function loadPopupWeatherIfNeeded(popup) {
+    if (!popup) return;
+    const popupEl = popup.getElement();
+    if (!popupEl) return;
+    const weatherBox = popupEl.querySelector('.popup-weather');
+    if (!weatherBox) return;
+
+    const key = weatherBox.dataset.weatherKey;
+    const lat = Number(weatherBox.dataset.weatherLat);
+    const lng = Number(weatherBox.dataset.weatherLng);
+    if (!key || Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+    const cached = getCachedWeather(key);
+    if (cached) {
+      weatherBox.innerHTML = renderWeatherContentHtml(cached);
+      return;
+    }
+
+    try {
+      const data = await fetchOpenMeteoWeather(lat, lng);
+      weatherCache.set(key, { fetchedAt: Date.now(), data });
+
+      // Guard against race condition if popup closed or replaced before fetch completed
+      if (!popup.isOpen() || !document.body.contains(weatherBox) || weatherBox.dataset.weatherKey !== key) {
+        return;
+      }
+      weatherBox.innerHTML = renderWeatherContentHtml(data);
+    } catch (err) {
+      console.warn('Weather fetch failed:', err);
+      if (!popup.isOpen() || !document.body.contains(weatherBox) || weatherBox.dataset.weatherKey !== key) {
+        return;
+      }
+      weatherBox.innerHTML = renderWeatherFallbackHtml();
+    }
+  }
+
   function initMap() {
     map = L.map('map', {
       center: [-2.78, 140.25],
@@ -233,7 +501,7 @@
     }).addTo(map);
 
     labelsLayerGroup = L.layerGroup().addTo(map);
-    landmarksLayerGroup = L.layerGroup().addTo(map);
+    landmarksLayerGroup = L.layerGroup();
 
     const baseMaps = {
       'OpenStreetMap': osmLayer,
@@ -249,7 +517,7 @@
 
     L.control.layers(baseMaps, overlayMaps, {
       position: 'topright',
-      collapsed: false
+      collapsed: window.innerWidth <= 768
     }).addTo(map);
 
     map.on('baselayerchange', (e) => {
@@ -273,6 +541,13 @@
       if (e.layer === labelsLayerGroup) {
         toggleLabelsBtn.classList.remove('active');
       }
+    });
+
+    map.on('popupopen', (e) => {
+      if (window.innerWidth <= 768) {
+        legendPanel.classList.add('mobile-hidden');
+      }
+      loadPopupWeatherIfNeeded(e.popup);
     });
   }
 
@@ -330,10 +605,11 @@
             <span class="popup-field-value">${formatNumber(record.bpsAreaKm2, 1)} km²</span>
           </div>
         </div>
+        ${renderWeatherBlockMarkup(`district:${record.code}`, record.centroid[0], record.centroid[1])}
         <div class="popup-desc">
           <strong>Ciri Khas:</strong> ${record.ciriKhas}
         </div>
-        <div class="popup-source-note">ID GADM: ${record.gid} • Ref: BPS Kab. Jayapura</div>
+        <div class="popup-source-note">ID GADM: ${record.gid} • Ref: BPS &amp; Open-Meteo</div>
         <div class="popup-actions">
           <button class="popup-btn" data-action="zoom" data-code="${record.code}">Zoom ke Distrik</button>
           <button class="popup-btn popup-btn-ghost" data-action="reset">Zoom Penuh</button>
@@ -342,14 +618,22 @@
     `;
   }
 
+  function getPopupOptions(maxWidth) {
+    const isMobile = window.innerWidth <= 768;
+    return {
+      maxWidth,
+      closeButton: true,
+      autoPan: true,
+      autoPanPaddingTopLeft: isMobile ? L.point(14, 72) : L.point(330, 18),
+      autoPanPaddingBottomRight: isMobile ? L.point(14, 16) : L.point(260, 24)
+    };
+  }
+
   function onEachDistrict(feature, layer) {
     const code = feature.properties.kode_bps;
     const record = districtRecords.find((r) => r.code === code);
 
-    layer.bindPopup(() => buildDistrictPopupHtml(record), {
-      maxWidth: 345,
-      closeButton: true
-    });
+    layer.bindPopup(() => buildDistrictPopupHtml(record), getPopupOptions(345));
 
     layer.on({
       mouseover: (e) => {
@@ -400,13 +684,19 @@
     if (record.layer) {
       record.layer.bringToFront();
       if (shouldZoom) {
+        const isMobile = window.innerWidth <= 768;
+        map.once('moveend', () => {
+          if (selectedCode === code && record.layer) {
+            record.layer.openPopup(record.centroid);
+          }
+        });
         map.flyToBounds(record.layer.getBounds(), {
-          padding: [48, 48],
+          paddingTopLeft: isMobile ? [16, 110] : [330, 90],
+          paddingBottomRight: [24, 24],
           maxZoom: 12,
-          duration: 0.65
+          duration: 0.6
         });
       }
-      record.layer.openPopup(record.centroid);
     }
   }
 
@@ -456,6 +746,9 @@
       `;
 
       li.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          legendPanel.classList.add('mobile-hidden');
+        }
         selectDistrict(rec.code, true);
       });
 
@@ -494,6 +787,7 @@
       const rec = districtRecords.find((r) => r.code === selectedCode);
       if (rec && rec.layer && rec.layer.isPopupOpen()) {
         rec.layer.setPopupContent(buildDistrictPopupHtml(rec));
+        loadPopupWeatherIfNeeded(rec.layer.getPopup());
       }
     }
   }
@@ -536,6 +830,7 @@
             <span class="popup-field-value">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</span>
           </div>
         </div>
+        ${renderWeatherBlockMarkup(`landmark:${loc.id}`, loc.lat, loc.lng)}
         <div class="popup-desc">${loc.deskripsi}</div>
         <div class="popup-actions">
           <button class="popup-btn" data-action="zoom-landmark" data-id="${loc.id}">Zoom ke Lokasi</button>
@@ -575,10 +870,7 @@
         offset: [0, -24],
         className: 'landmark-tooltip'
       });
-      marker.bindPopup(() => buildLandmarkPopupHtml(loc, catStyle.color), {
-        maxWidth: 330,
-        closeButton: true
-      });
+      marker.bindPopup(() => buildLandmarkPopupHtml(loc, catStyle.color), getPopupOptions(330));
 
       landmarksLayerGroup.addLayer(marker);
       landmarkRecords.push({ ...loc, marker });
