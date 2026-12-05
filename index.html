@@ -57,6 +57,15 @@
           <button id="clearSearchBtn" class="icon-clear hidden" title="Hapus pencarian" aria-label="Hapus pencarian">&times;</button>
         </div>
 
+        <button id="openStatsBtn" class="btn btn-secondary" title="Lihat ringkasan statistik Top 5 distrik">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Statistik</span>
+        </button>
+
         <button id="toggleLabelsBtn" class="btn btn-secondary active" title="Tampilkan/Sembunyikan label nama distrik">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 7V4h16v3"></path>
@@ -190,6 +199,21 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- Statistics Summary Modal -->
+  <div id="statsModal" class="stats-modal hidden" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="stats-backdrop" data-close-stats="true"></div>
+    <div class="stats-dialog">
+      <div class="stats-dialog-header">
+        <div>
+          <h2 id="statsModalTitle">Ringkasan Statistik Kabupaten Jayapura</h2>
+          <p class="stats-dialog-sub">Perbandingan Top 5 Distrik berdasarkan estimasi BPS • Klik baris distrik untuk menuju peta</p>
+        </div>
+        <button id="closeStatsBtn" class="stats-close-btn" title="Tutup ringkasan statistik" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="statsGrid" class="stats-grid"></div>
+    </div>
   </div>
 
   <!-- Leaflet JS -->

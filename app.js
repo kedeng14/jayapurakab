@@ -86,6 +86,10 @@
   const hoverSwatch = document.getElementById('hoverSwatch');
   const hoverName = document.getElementById('hoverName');
   const hoverMeta = document.getElementById('hoverMeta');
+  const openStatsBtn = document.getElementById('openStatsBtn');
+  const statsModal = document.getElementById('statsModal');
+  const closeStatsBtn = document.getElementById('closeStatsBtn');
+  const statsGrid = document.getElementById('statsGrid');
 
   // --- Geometry helpers ---
   const EARTH_RADIUS_M = 6378137;
@@ -343,6 +347,13 @@
     return hhmm ? `${hhmm} WIT` : 'WIT';
   }
 
+  function formatWindDirection(deg) {
+    if (deg === null || deg === undefined || Number.isNaN(Number(deg))) return '-';
+    const dirs = ['U', 'TL', 'T', 'TG', 'S', 'BD', 'B', 'BL'];
+    const norm = ((Number(deg) % 360) + 360) % 360;
+    return dirs[Math.round(norm / 45) % 8];
+  }
+
   function getCachedWeather(key) {
     const entry = weatherCache.get(key);
     if (!entry) return null;
@@ -370,6 +381,21 @@
 
   function renderWeatherContentHtml(data) {
     const info = getWeatherInfo(data.weatherCode, data.isDay);
+    const hasDir = data.windDirection !== null && data.windDirection !== undefined && !Number.isNaN(data.windDirection);
+    const dirLabel = hasDir ? formatWindDirection(data.windDirection) : '';
+    const deg = hasDir ? Math.round(data.windDirection) : 0;
+    const windText = hasDir
+      ? `Angin ${Math.round(data.windSpeed)} km/j (${dirLabel})`
+      : `Angin ${Math.round(data.windSpeed)} km/j`;
+    const arrowSvg = hasDir
+      ? `<span class="weather-wind-arrow" style="transform: rotate(${deg}deg);" title="Arah angin ${deg}° (${dirLabel})" aria-hidden="true">
+           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+             <line x1="12" y1="19" x2="12" y2="5"></line>
+             <polyline points="5 12 12 5 19 12"></polyline>
+           </svg>
+         </span>`
+      : '';
+
     return `
       <div class="weather-fade-in">
         <div class="weather-header">
@@ -380,7 +406,10 @@
           <div class="weather-icon-box">${info.svg}</div>
           <div class="weather-info">
             <div class="weather-temp-row">${Math.round(data.temp)}°C • ${info.label}</div>
-            <div class="weather-meta-row">Kelembapan ${Math.round(data.humidity)}% • Angin ${Math.round(data.windSpeed)} km/j</div>
+            <div class="weather-meta-row">
+              <span>Kelembapan ${Math.round(data.humidity)}% • ${windText}</span>
+              ${arrowSvg}
+            </div>
           </div>
         </div>
       </div>
@@ -398,7 +427,7 @@
   }
 
   async function fetchOpenMeteoWeather(lat, lng) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=Asia%2FJayapura`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day&timezone=Asia%2FJayapura`;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
@@ -415,6 +444,7 @@
         temp: Number(c.temperature_2m),
         humidity: Number(c.relative_humidity_2m),
         windSpeed: Number(c.wind_speed_10m),
+        windDirection: c.wind_direction_10m !== undefined ? Number(c.wind_direction_10m) : null,
         weatherCode: Number(c.weather_code),
         isDay: Number(c.is_day),
         timeText: formatWitTime(c.time)
@@ -975,7 +1005,111 @@
     }
   }
 
+  function renderStatsModal() {
+    if (!districtRecords.length) return;
+    const categories = [
+      {
+        title: 'Penduduk Terbanyak',
+        unit: 'jiwa',
+        color: '#234E3D',
+        items: [...districtRecords].sort((a, b) => b.population - a.population).slice(0, 5),
+        getValue: (r) => r.population,
+        formatValue: (v) => `${formatInt(v)} jw`
+      },
+      {
+        title: 'Kepadatan Tertinggi',
+        unit: 'jiwa/km²',
+        color: '#A45A3D',
+        items: [...districtRecords].sort((a, b) => b.density - a.density).slice(0, 5),
+        getValue: (r) => r.density,
+        formatValue: (v) => `${formatNumber(v, 1)} /km²`
+      },
+      {
+        title: 'Wilayah Terluas',
+        unit: 'km²',
+        color: '#758E8C',
+        items: [...districtRecords].sort((a, b) => b.bpsAreaKm2 - a.bpsAreaKm2).slice(0, 5),
+        getValue: (r) => r.bpsAreaKm2,
+        formatValue: (v) => `${formatNumber(v, 1)} km²`
+      }
+    ];
+
+    statsGrid.innerHTML = categories
+      .map((cat) => {
+        const maxVal = Math.max(...cat.items.map(cat.getValue), 1);
+        const rowsHtml = cat.items
+          .map((rec, i) => {
+            const val = cat.getValue(rec);
+            const pct = Math.max(4, (val / maxVal) * 100);
+            return `
+              <button type="button" class="stats-row-btn" data-stats-code="${rec.code}" title="Zoom ke Distrik ${rec.name}">
+                <div class="stats-row-top">
+                  <span class="stats-row-name">${i + 1}. ${rec.name}</span>
+                  <span class="stats-row-val">${cat.formatValue(val)}</span>
+                </div>
+                <div class="stats-bar-track">
+                  <div class="stats-bar-fill" data-target-width="${pct.toFixed(1)}%" style="background:${cat.color};"></div>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        return `
+          <section class="stats-card">
+            <div class="stats-card-head">
+              <h3 class="stats-card-title">${cat.title}</h3>
+              <span class="stats-card-unit">${cat.unit}</span>
+            </div>
+            <div class="stats-rows">${rowsHtml}</div>
+          </section>
+        `;
+      })
+      .join('');
+  }
+
+  function openStatsModal() {
+    renderStatsModal();
+    statsModal.classList.remove('hidden');
+    openStatsBtn.classList.add('active');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        statsGrid.querySelectorAll('.stats-bar-fill').forEach((bar) => {
+          bar.style.width = bar.dataset.targetWidth || '0%';
+        });
+      });
+    });
+  }
+
+  function closeStatsModal() {
+    statsModal.classList.add('hidden');
+    openStatsBtn.classList.remove('active');
+  }
+
   function bindUIEvents() {
+    openStatsBtn.addEventListener('click', openStatsModal);
+    closeStatsBtn.addEventListener('click', closeStatsModal);
+    statsModal.addEventListener('click', (e) => {
+      if (e.target.dataset.closeStats === 'true') {
+        closeStatsModal();
+        return;
+      }
+      const rowBtn = e.target.closest('.stats-row-btn');
+      if (rowBtn) {
+        const code = rowBtn.dataset.statsCode;
+        closeStatsModal();
+        if (window.innerWidth <= 768) {
+          legendPanel.classList.add('mobile-hidden');
+        }
+        selectDistrict(code, true);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !statsModal.classList.contains('hidden')) {
+        closeStatsModal();
+      }
+    });
     searchInput.addEventListener('input', (e) => {
       const val = e.target.value;
       clearSearchBtn.classList.toggle('hidden', val.length === 0);
@@ -1044,6 +1178,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth <= 768) {
+      legendPanel.classList.add('mobile-hidden');
+    }
     initMap();
     bindUIEvents();
     loadAllData();
